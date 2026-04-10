@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập - Vật Liệu Cơ Khí</title>
+    <style>
+        /* ================= CSS (STYLING & LAYOUT) ================= */
+        :root {
+            --primary-yellow: #FFD54F;
+            --primary-blue: #0D47A1;
+            --primary-pink: #C2185B;
+            --correct-green: #2E7D32;
+            --incorrect-red: #C62828;
+            --bg-color: #f4f7f9;
+            --card-bg: #ffffff;
+            --text-dark: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+            padding-bottom: 50px;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            z-index: 100;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-pink);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text-container {
+            position: fixed;
+            top: 10px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary-blue);
+            color: var(--primary-yellow);
+            text-align: center;
+            padding: 40px 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-bottom: 5px solid var(--primary-pink);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* --- Section & Cards --- */
+        section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            border-left: 6px solid var(--primary-yellow);
+            display: inline-block;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .card-question-text {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+        }
+
+        /* Result states for cards */
+        .card.correct {
+            border-color: var(--correct-green);
+            background-color: #f1f8e9;
+        }
+
+        .card.incorrect {
+            border-color: var(--incorrect-red);
+            background-color: #ffebee;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: white;
+            color: var(--incorrect-red);
+            border-left: 4px solid var(--incorrect-red);
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        /* --- Inputs Styling --- */
+        /* Text input for fill in blanks */
+        .text-input {
+            border: none;
+            border-bottom: 2px dashed var(--primary-blue);
+            background: transparent;
+            color: var(--primary-pink);
+            font-weight: bold;
+            font-size: 1.05rem;
+            text-align: center;
+            width: 120px;
+            padding: 2px 5px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .text-input:focus {
+            border-bottom-color: var(--primary-pink);
+            border-bottom-style: solid;
+        }
+
+        /* Matching Grid */
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .match-item span {
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        select {
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        select:focus {
+            border-color: var(--primary-blue);
+        }
+
+        /* Radio Buttons */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #eee;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .radio-label:hover {
+            background: #f0f4f8;
+            border-color: #cce0ff;
+        }
+
+        .radio-label input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: var(--primary-pink);
+            cursor: pointer;
+        }
+
+        /* Highlight selected radio label */
+        .radio-label:has(input[type="radio"]:checked) {
+            background: #e3f2fd;
+            border-color: var(--primary-blue);
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        /* --- Buttons --- */
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 40px;
+            align-items: center;
+        }
+
+        @media (min-width: 600px) {
+            .action-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+        }
+
+        .btn {
+            padding: 16px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-pink);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #ad1450;
+        }
+
+        .btn-reset {
+            background-color: var(--primary-yellow);
+            color: var(--primary-blue);
+        }
+
+        .btn-reset:hover {
+            background-color: #FBC02D;
+        }
+
+        /* --- Result Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-top: 8px solid var(--primary-blue);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-title {
+            color: var(--primary-blue);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            background: #f4f7f9;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .score-value {
+            font-size: 4rem;
+            color: var(--primary-pink);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .score-sub {
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .remark {
+            font-size: 1.6rem;
+            color: var(--correct-green);
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .btn-close {
+            background: var(--primary-blue);
+            color: var(--primary-yellow);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-close:hover {
+            background: #093170;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-fill"></div>
+    </div>
+    <div class="progress-text-container">
+        <span id="progress-text">0% hoàn thành</span>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <h1>PHIẾU HỌC TẬP TƯƠNG TÁC</h1>
+        <p>Môn: Vật liệu cơ khí | Chuyên ngành: Cơ khí</p>
+    </header>
+
+    <div class="container">
+        <form id="worksheet-form" onsubmit="event.preventDefault(); gradeExam();">
+            
+            <!-- PHẦN A -->
+            <section id="partA">
+                <h2 class="section-title">PHẦN A – ĐIỀN VÀO CHỖ TRỐNG</h2>
+                
+                <div class="card" id="card-q1">
+                    <div class="card-question-text">Câu 1:</div>
+                    <p>Thép là hợp kim của <input type="text" id="q1_1" class="text-input" placeholder="..."> và <input type="text" id="q1_2" class="text-input" placeholder="...">, trong đó hàm lượng C &lt; <input type="text" id="q1_3" class="text-input" placeholder="..." style="width: 60px;">%</p>
+                    <div class="feedback" id="fb-q1"></div>
+                </div>
+
+                <div class="card" id="card-q2">
+                    <div class="card-question-text">Câu 2:</div>
+                    <p>Gang có hàm lượng cacbon &gt; <input type="text" id="q2_1" class="text-input" placeholder="..." style="width: 60px;">%</p>
+                    <div class="feedback" id="fb-q2"></div>
+                </div>
+
+                <div class="card" id="card-q3">
+                    <div class="card-question-text">Câu 3:</div>
+                    <p>Nguyên tố <input type="text" id="q3_1" class="text-input" placeholder="..." style="width: 60px;"> làm tăng tính đúc của gang.</p>
+                    <div class="feedback" id="fb-q3"></div>
+                </div>
+
+                <div class="card" id="card-q4">
+                    <div class="card-question-text">Câu 4:</div>
+                    <p>Độ cứng càng cao thì khả năng <input type="text" id="q4_1" class="text-input" placeholder="..." style="width: 150px;"> càng tốt.</p>
+                    <div class="feedback" id="fb-q4"></div>
+                </div>
+
+                <div class="card" id="card-q5">
+                    <div class="card-question-text">Câu 5:</div>
+                    <p>Inox chứa chủ yếu <input type="text" id="q5_1" class="text-input" placeholder="..." style="width: 80px;"> và <input type="text" id="q5_2" class="text-input" placeholder="..." style="width: 80px;">.</p>
+                    <div class="feedback" id="fb-q5"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN B -->
+            <section id="partB">
+                <h2 class="section-title">PHẦN B – NỐI CỘT</h2>
+
+                <div class="card" id="card-q6">
+                    <div class="card-question-text">Câu 6: Ghép loại vật liệu với đặc điểm tương ứng:</div>
+                    <div class="match-grid">
+                        <div class="match-item">
+                            <span>Gang xám</span>
+                            <select id="q6_1">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="b">Dẻo, chịu va đập</option>
+                                <option value="a">Dễ đúc, giảm rung</option>
+                                <option value="d">Chống ăn mòn</option>
+                                <option value="c">Độ bền trung bình</option>
+                            </select>
+                        </div>
+                        <div class="match-item">
+                            <span>Gang cầu</span>
+                            <select id="q6_2">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="a">Dễ đúc, giảm rung</option>
+                                <option value="d">Chống ăn mòn</option>
+                                <option value="b">Dẻo, chịu va đập</option>
+                                <option value="c">Độ bền trung bình</option>
+                            </select>
+                        </div>
+                        <div class="match-item">
+                            <span>Thép C45</span>
+                            <select id="q6_3">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="d">Chống ăn mòn</option>
+                                <option value="c">Độ bền trung bình</option>
+                                <option value="a">Dễ đúc, giảm rung</option>
+                                <option value="b">Dẻo, chịu va đập</option>
+                            </select>
+                        </div>
+                        <div class="match-item">
+                            <span>Inox SUS304</span>
+                            <select id="q6_4">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="b">Dẻo, chịu va đập</option>
+                                <option value="c">Độ bền trung bình</option>
+                                <option value="d">Chống ăn mòn</option>
+                                <option value="a">Dễ đúc, giảm rung</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="feedback" id="fb-q6"></div>
+                </div>
+
+                <div class="card" id="card-q7">
+                    <div class="card-question-text">Câu 7: Ghép phương pháp đo độ cứng với đầu thử tương ứng:</div>
+                    <div class="match-grid">
+                        <div class="match-item">
+                            <span>Rockwell</span>
+                            <select id="q7_1">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="c">Tháp kim cương</option>
+                                <option value="a">Nón kim cương / HRC</option>
+                                <option value="b">Bi thép cứng</option>
+                            </select>
+                        </div>
+                        <div class="match-item">
+                            <span>Brinell</span>
+                            <select id="q7_2">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="a">Nón kim cương / HRC</option>
+                                <option value="b">Bi thép cứng</option>
+                                <option value="c">Tháp kim cương</option>
+                            </select>
+                        </div>
+                        <div class="match-item">
+                            <span>Vickers</span>
+                            <select id="q7_3">
+                                <option value="">-- Chọn đáp án --</option>
+                                <option value="b">Bi thép cứng</option>
+                                <option value="c">Tháp kim cương</option>
+                                <option value="a">Nón kim cương / HRC</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="feedback" id="fb-q7"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN C -->
+            <section id="partC">
+                <h2 class="section-title">PHẦN C – TRẮC NGHIỆM</h2>
+
+                <div class="card" id="card-q8">
+                    <div class="card-question-text">Câu 8: Thép hợp kim là gì?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q8" value="A"> A. Thép không có cacbon</label>
+                        <label class="radio-label"><input type="radio" name="q8" value="B"> B. Thép có chứa nguyên tố hợp kim</label>
+                        <label class="radio-label"><input type="radio" name="q8" value="C"> C. Hợp kim của sắt và đồng</label>
+                        <label class="radio-label"><input type="radio" name="q8" value="D"> D. Vật liệu phi kim loại</label>
+                    </div>
+                    <div class="feedback" id="fb-q8"></div>
+                </div>
+
+                <div class="card" id="card-q9">
+                    <div class="card-question-text">Câu 9: Nguyên tố nào làm tăng độ cứng của thép tốt nhất trong các nguyên tố sau?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q9" value="A"> A. Nhôm (Al)</label>
+                        <label class="radio-label"><input type="radio" name="q9" value="B"> B. Đồng (Cu)</label>
+                        <label class="radio-label"><input type="radio" name="q9" value="C"> C. Chì (Pb)</label>
+                        <label class="radio-label"><input type="radio" name="q9" value="D"> D. Crom (Cr)</label>
+                    </div>
+                    <div class="feedback" id="fb-q9"></div>
+                </div>
+
+                <div class="card" id="card-q10">
+                    <div class="card-question-text">Câu 10: Tổ chức graphit trong gang xám có dạng gì?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q10" value="A"> A. Dạng tấm</label>
+                        <label class="radio-label"><input type="radio" name="q10" value="B"> B. Dạng cầu</label>
+                        <label class="radio-label"><input type="radio" name="q10" value="C"> C. Dạng cụm</label>
+                        <label class="radio-label"><input type="radio" name="q10" value="D"> D. Dạng hạt</label>
+                    </div>
+                    <div class="feedback" id="fb-q10"></div>
+                </div>
+
+                <div class="card" id="card-q11">
+                    <div class="card-question-text">Câu 11: Thép sau cùng tích có tổ chức tế vi ở nhiệt độ thường là:</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q11" value="A"> A. Ferit + Peclit</label>
+                        <label class="radio-label"><input type="radio" name="q11" value="B"> B. Peclit</label>
+                        <label class="radio-label"><input type="radio" name="q11" value="C"> C. Peclit + Xementit II</label>
+                        <label class="radio-label"><input type="radio" name="q11" value="D"> D. Austenit</label>
+                    </div>
+                    <div class="feedback" id="fb-q11"></div>
+                </div>
+
+                <div class="card" id="card-q12">
+                    <div class="card-question-text">Câu 12: Thép làm lò xo thường có hàm lượng cacbon khoảng bao nhiêu?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q12" value="A"> A. 0.1 - 0.2%</label>
+                        <label class="radio-label"><input type="radio" name="q12" value="B"> B. 0.5 - 0.7%</label>
+                        <label class="radio-label"><input type="radio" name="q12" value="C"> C. 0.8 - 1.0%</label>
+                        <label class="radio-label"><input type="radio" name="q12" value="D"> D. > 2.14%</label>
+                    </div>
+                    <div class="feedback" id="fb-q12"></div>
+                </div>
+
+                <div class="card" id="card-q13">
+                    <div class="card-question-text">Câu 13: Phương pháp đo độ cứng Rockwell (HRC) sử dụng mũi thử loại gì?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q13" value="A"> A. Bi thép cứng</label>
+                        <label class="radio-label"><input type="radio" name="q13" value="B"> B. Tháp kim cương</label>
+                        <label class="radio-label"><input type="radio" name="q13" value="C"> C. Nón kim cương</label>
+                        <label class="radio-label"><input type="radio" name="q13" value="D"> D. Mũi hợp kim cứng</label>
+                    </div>
+                    <div class="feedback" id="fb-q13"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN D -->
+            <section id="partD">
+                <h2 class="section-title">PHẦN D – ĐÚNG / SAI</h2>
+
+                <div class="card" id="card-q14">
+                    <div class="card-question-text">Câu 14: Độ bền của thép cao hơn gang.</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q14" value="True"> Đúng</label>
+                        <label class="radio-label"><input type="radio" name="q14" value="False"> Sai</label>
+                    </div>
+                    <div class="feedback" id="fb-q14"></div>
+                </div>
+
+                <div class="card" id="card-q15">
+                    <div class="card-question-text">Câu 15: Nhiệt luyện có thể làm thay đổi cơ tính của thép.</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q15" value="True"> Đúng</label>
+                        <label class="radio-label"><input type="radio" name="q15" value="False"> Sai</label>
+                    </div>
+                    <div class="feedback" id="fb-q15"></div>
+                </div>
+
+                <div class="card" id="card-q16">
+                    <div class="card-question-text">Câu 16: Gang trắng rất dễ gia công cắt gọt.</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q16" value="True"> Đúng</label>
+                        <label class="radio-label"><input type="radio" name="q16" value="False"> Sai</label>
+                    </div>
+                    <div class="feedback" id="fb-q16"></div>
+                </div>
+
+                <div class="card" id="card-q17">
+                    <div class="card-question-text">Câu 17: Đồng thau là hợp kim của Đồng (Cu) và Thiếc (Sn).</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q17" value="True"> Đúng</label>
+                        <label class="radio-label"><input type="radio" name="q17" value="False"> Sai</label>
+                    </div>
+                    <div class="feedback" id="fb-q17"></div>
+                </div>
+            </section>
+
+            <!-- PHẦN E -->
+            <section id="partE">
+                <h2 class="section-title">PHẦN E – TÌNH HUỐNG THỰC TẾ</h2>
+
+                <div class="card" id="card-q18">
+                    <div class="card-question-text">Câu 18: Để chế tạo bồn chứa nước sinh hoạt gia đình, vật liệu nào là tối ưu nhất?</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q18" value="A"> A. Gang xám</label>
+                        <label class="radio-label"><input type="radio" name="q18" value="B"> B. Thép CT3</label>
+                        <label class="radio-label"><input type="radio" name="q18" value="C"> C. Inox SUS304</label>
+                        <label class="radio-label"><input type="radio" name="q18" value="D"> D. Nhôm nguyên chất</label>
+                    </div>
+                    <div class="feedback" id="fb-q18"></div>
+                </div>
+
+                <div class="card" id="card-q19">
+                    <div class="card-question-text">Câu 19: Một chi tiết bánh răng hộp số cần chịu tải trọng lớn và va đập mạnh. Vật liệu phù hợp nhất là:</div>
+                    <div class="options-list">
+                        <label class="radio-label"><input type="radio" name="q19" value="A"> A. Gang xám</label>
+                        <label class="radio-label"><input type="radio" name="q19" value="B"> B. Thép cacbon thấp</label>
+                        <label class="radio-label"><input type="radio" name="q19" value="C"> C. Thép hợp kim</label>
+                        <label class="radio-label"><input type="radio" name="q19" value="D"> D. Gang trắng</label>
+                    </div>
+                    <div class="feedback" id="fb-q19"></div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-submit">CHẤM ĐIỂM</button>
+                <button type="button" class="btn btn-reset" onclick="resetForm()">LÀM LẠI</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Modal Kết Quả -->
+    <div id="result-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="modal-title">KẾT QUẢ BÀI LÀM</h2>
+            <div class="score-display">
+                <div class="score-value" id="result-score">0.0</div>
+                <div class="score-sub">Điểm số (Hệ 10)</div>
+            </div>
+            <p style="font-size: 1.1rem; margin-bottom: 10px;">Số câu đúng: <strong id="result-correct">0 / 19</strong></p>
+            <p id="result-remark" class="remark">Xuất sắc!</p>
+            <button onclick="closeModal()" class="btn-close">Xem lại đáp án</button>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT (LOGIC) ================= -->
+    <script>
+        // Cấu trúc dữ liệu chứa đáp án chuẩn cho toàn bộ 19 câu
+        const examData = {
+            // Phần A: Điền khuyết
+            q1: { 
+                type: 'text', 
+                items: [
+                    { id: 'q1_1', ans: ['sắt', 'sat', 'fe'] },
+                    { id: 'q1_2', ans: ['cacbon', 'carbon', 'c'] },
+                    { id: 'q1_3', ans: ['2.14', '2,14'] }
+                ],
+                correctText: 'sắt, cacbon, 2.14'
+            },
+            q2: { type: 'text', items: [{ id: 'q2_1', ans: ['2.14', '2,14'] }], correctText: '2.14' },
+            q3: { type: 'text', items: [{ id: 'q3_1', ans: ['si', 'silic'] }], correctText: 'Si' },
+            q4: { type: 'text', items: [{ id: 'q4_1', ans: ['chống mài mòn', 'chong mai mon', 'chịu mài mòn'] }], correctText: 'chống mài mòn' },
+            q5: { 
+                type: 'text', 
+                unordered: true, // Cho phép đảo thứ tự Ni và Cr
+                items: [
+                    { id: 'q5_1', ans: ['cr', 'crom', 'chromium'] },
+                    { id: 'q5_2', ans: ['ni', 'niken', 'nickel'] }
+                ], 
+                correctText: 'Cr, Ni (không phân biệt thứ tự)' 
+            },
+            // Phần B: Nối cột
+            q6: {
+                type: 'select',
+                items: [
+                    { id: 'q6_1', ans: 'a' }, // Gang xám -> Dễ đúc
+                    { id: 'q6_2', ans: 'b' }, // Gang cầu -> Dẻo, va đập
+                    { id: 'q6_3', ans: 'c' }, // C45 -> Trung bình
+                    { id: 'q6_4', ans: 'd' }  // SUS304 -> Chống ăn mòn
+                ],
+                correctText: 'Gang xám → Dễ đúc, giảm rung | Gang cầu → Dẻo, chịu va đập | Thép C45 → Độ bền trung bình | Inox SUS304 → Chống ăn mòn'
+            },
+            q7: {
+                type: 'select',
+                items: [
+                    { id: 'q7_1', ans: 'a' }, // Rockwell -> HRC/Nón
+                    { id: 'q7_2', ans: 'b' }, // Brinell -> Bi thép
+                    { id: 'q7_3', ans: 'c' }  // Vickers -> Tháp kim cương
+                ],
+                correctText: 'Rockwell → HRC / Nón kim cương | Brinell → Bi thép | Vickers → Tháp kim cương'
+            },
+            // Phần C: Trắc nghiệm
+            q8: { type: 'radio', name: 'q8', ans: 'B', correctText: 'B. Thép có chứa nguyên tố hợp kim' },
+            q9: { type: 'radio', name: 'q9', ans: 'D', correctText: 'D. Crom (Cr)' },
+            q10: { type: 'radio', name: 'q10', ans: 'A', correctText: 'A. Dạng tấm' },
+            q11: { type: 'radio', name: 'q11', ans: 'C', correctText: 'C. Peclit + Xementit II' },
+            q12: { type: 'radio', name: 'q12', ans: 'B', correctText: 'B. 0.5 - 0.7%' },
+            q13: { type: 'radio', name: 'q13', ans: 'C', correctText: 'C. Nón kim cương' },
+            // Phần D: Đúng/Sai
+            q14: { type: 'radio', name: 'q14', ans: 'True', correctText: 'Đúng' },
+            q15: { type: 'radio', name: 'q15', ans: 'True', correctText: 'Đúng' },
+            q16: { type: 'radio', name: 'q16', ans: 'False', correctText: 'Sai (Gang trắng rất cứng, khó gia công cắt gọt)' },
+            q17: { type: 'radio', name: 'q17', ans: 'False', correctText: 'Sai (Đồng thau là hợp kim của Cu và Zn)' },
+            // Phần E: Tình huống
+            q18: { type: 'radio', name: 'q18', ans: 'C', correctText: 'C. Inox SUS304' },
+            q19: { type: 'radio', name: 'q19', ans: 'C', correctText: 'C. Thép hợp kim' }
+        };
+
+        // --- Hàm cập nhật thanh tiến độ ---
+        function updateProgress() {
+            const textInputs = document.querySelectorAll('input[type="text"]');
+            const selects = document.querySelectorAll('select');
+            
+            // Tìm tất cả các nhóm radio
+            const radioInputs = Array.from(document.querySelectorAll('input[type="radio"]'));
+            const radioNames = new Set(radioInputs.map(r => r.name));
+
+            let filledCount = 0;
+
+            // Đếm input chữ có giá trị
+            textInputs.forEach(input => { if (input.value.trim() !== '') filledCount++; });
+            // Đếm select đã chọn
+            selects.forEach(select => { if (select.value !== '') filledCount++; });
+            // Đếm nhóm radio đã được check
+            radioNames.forEach(name => {
+                if (document.querySelector(`input[name="${name}"]:checked`)) filledCount++;
+            });
+
+            // Tổng số thao tác tương tác cần làm (8 text + 7 select + 12 radio groups = 27)
+            const totalFields = textInputs.length + selects.length + radioNames.size;
+            const percent = (filledCount / totalFields) * 100;
+
+            document.getElementById('progress-fill').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = `${Math.round(percent)}% hoàn thành`;
+        }
+
+        // Lắng nghe sự kiện để cập nhật thanh tiến độ realtime
+        document.getElementById('worksheet-form').addEventListener('input', updateProgress);
+        document.getElementById('worksheet-form').addEventListener('change', updateProgress);
+
+        // --- Hàm chấm điểm chính ---
+        function gradeExam() {
+            let correctCount = 0;
+            const totalQuestions = Object.keys(examData).length; // 19 câu lớn
+
+            for (const [qId, qData] of Object.entries(examData)) {
+                const card = document.getElementById(`card-${qId}`);
+                let isCorrect = false;
+
+                if (qData.type === 'text') {
+                    if (qData.unordered) {
+                        // Trường hợp đặc biệt (Câu 5: Cr, Ni đảo vị trí được)
+                        const val1 = document.getElementById(qData.items[0].id).value.trim().toLowerCase();
+                        const val2 = document.getElementById(qData.items[1].id).value.trim().toLowerCase();
+                        
+                        const matchNormal = qData.items[0].ans.includes(val1) && qData.items[1].ans.includes(val2);
+                        const matchReverse = qData.items[0].ans.includes(val2) && qData.items[1].ans.includes(val1);
+                        isCorrect = matchNormal || matchReverse;
+                    } else {
+                        // Kiểm tra tuần tự từng ô text
+                        let allCorrect = true;
+                        qData.items.forEach(item => {
+                            const val = document.getElementById(item.id).value.trim().toLowerCase();
+                            if (!item.ans.includes(val)) allCorrect = false;
+                        });
+                        isCorrect = allCorrect;
+                    }
+                } 
+                else if (qData.type === 'select') {
+                    // Kiểm tra tất cả các dropdown trong câu
+                    let allCorrect = true;
+                    qData.items.forEach(item => {
+                        const val = document.getElementById(item.id).value;
+                        if (val !== item.ans) allCorrect = false;
+                    });
+                    isCorrect = allCorrect;
+                } 
+                else if (qData.type === 'radio') {
+                    // Kiểm tra radio button
+                    const checked = document.querySelector(`input[name="${qData.name}"]:checked`);
+                    if (checked && checked.value === qData.ans) {
+                        isCorrect = true;
+                    }
+                }
+
+                // Áp dụng CSS viền và hiển thị đáp án
+                const feedback = document.getElementById(`fb-${qId}`);
+                if (isCorrect) {
+                    card.classList.add('correct');
+                    card.classList.remove('incorrect');
+                    feedback.style.display = 'none';
+                    correctCount++;
+                } else {
+                    card.classList.add('incorrect');
+                    card.classList.remove('correct');
+                    feedback.innerHTML = `<strong>Đáp án đúng:</strong> ${qData.correctText}`;
+                    feedback.style.display = 'block';
+                }
+            }
+
+            // Tính điểm hệ 10 (làm tròn 1 chữ số thập phân)
+            const rawScore = (correctCount / totalQuestions) * 10;
+            const finalScore = Math.round(rawScore * 10) / 10;
+
+            // Đưa ra nhận xét
+            let remarkText = "";
+            let remarkColor = "";
+
+            if (finalScore >= 9) {
+                remarkText = "Xuất sắc!";
+                remarkColor = "var(--correct-green)";
+            } else if (finalScore >= 7) {
+                remarkText = "Tốt!";
+                remarkColor = "var(--primary-blue)";
+            } else if (finalScore >= 5) {
+                remarkText = "Cần luyện thêm!";
+                remarkColor = "#e65100"; // Cam
+            } else {
+                remarkText = "Xem lại bài nhé!";
+                remarkColor = "var(--incorrect-red)";
+            }
+
+            // Cập nhật Modal và hiển thị
+            document.getElementById('result-score').innerText = finalScore.toFixed(1);
+            document.getElementById('result-correct').innerText = `${correctCount} / ${totalQuestions}`;
+            
+            const remarkEl = document.getElementById('result-remark');
+            remarkEl.innerText = remarkText;
+            remarkEl.style.color = remarkColor;
+
+            document.getElementById('result-modal').style.display = 'flex';
+        }
+
+        // --- Hàm đóng modal ---
+        function closeModal() {
+            document.getElementById('result-modal').style.display = 'none';
+        }
+
+        // --- Hàm Reset toàn bộ form ---
+        function resetForm() {
+            if(confirm('Bạn có chắc chắn muốn xóa hết bài làm và làm lại từ đầu không?')) {
+                document.getElementById('worksheet-form').reset();
+                
+                // Xóa trạng thái CSS
+                const cards = document.querySelectorAll('.card');
+                cards.forEach(card => {
+                    card.classList.remove('correct', 'incorrect');
+                    const feedback = card.querySelector('.feedback');
+                    if (feedback) feedback.style.display = 'none';
+                });
+
+                updateProgress();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
